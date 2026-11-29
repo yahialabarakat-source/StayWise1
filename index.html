@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staywise: Hotel Demand Forecasting</title>
+<meta name="description" content="Staywise forecasts hotel room-night demand from your own historical data.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#dashboard"><span class="logo">S</span>Staywise</a>
+  <button class="menu-btn" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Toggle menu">&#9776;</button>
+  <nav id="nav" aria-label="Main">
+    <a href="#dashboard" data-view="dashboard">Dashboard</a>
+    <a href="#data" data-view="data">Historical Data</a>
+    <a href="#forecasts" data-view="forecasts">Forecasts</a>
+    <a href="#events" data-view="events">Events</a>
+  </nav>
+</header>
+<div class="banner" role="note"><strong>Forecasts are estimates.</strong> They are built from the data you upload and can be wrong. Check the accuracy note on the Forecasts page.</div>
+
+<main>
+<section id="dashboard" class="view">
+  <div class="head"><h1>Demand overview</h1><p>Your forecast appears here after you run one on the Historical Data page.</p></div>
+  <div class="kpis">
+    <article class="card kpi"><h3>Room-night demand</h3><p class="big" id="kDemand">-</p><small id="nDemand"></small></article>
+    <article class="card kpi"><h3>Occupancy rate</h3><p class="big" id="kOcc">-</p><small id="nOcc"></small></article>
+    <article class="card kpi"><h3>Room revenue</h3><p class="big" id="kRev">-</p><small id="nRev"></small></article>
+    <article class="card kpi"><h3>Historical data coverage</h3><p class="big" id="kCov">None yet</p><small id="kCovNote"></small></article>
+  </div>
+  <article class="card">
+    <h2>Room-night demand: history and forecast</h2>
+    <div class="chart" id="chartDash"></div>
+    <ul class="legend"><li><i class="sw hist"></i>History</li><li><i class="sw fc"></i>Forecast</li><li><i class="sw band"></i>Likely range (about 80%)</li></ul>
+  </article>
+</section>
+
+<section id="data" class="view" hidden>
+  <div class="head"><h1>Historical data</h1><p>Choose a CSV file with your past room nights, then run a forecast.</p></div>
+  <div class="card">
+    <label for="csvFile">CSV file</label>
+    <input type="file" id="csvFile" accept=".csv,text/csv">
+    <div id="fileStatus" class="status empty" role="status" aria-live="polite">No file selected yet.</div>
+    <div id="fileInfo" hidden>
+      <dl class="facts">
+        <div><dt>File name</dt><dd id="fName"></dd></div>
+        <div><dt>Size</dt><dd id="fSize"></dd></div>
+        <div><dt>Data rows</dt><dd id="fRows"></dd></div>
+        <div><dt>Columns</dt><dd id="fCols"></dd></div>
+      </dl>
+      <h2>Preview of the first 5 rows</h2>
+      <div class="tw"><table><thead id="prevHead"></thead><tbody id="prevBody"></tbody></table></div>
+      <form id="fcForm" class="settings">
+        <h2>Forecast settings</h2>
+        <div class="fields">
+          <label>Date column<select id="cDate"></select></label>
+          <label>Room nights column<select id="cValue"></select></label>
+          <label>Revenue column (optional)<select id="cRev"></select></label>
+          <label>Room type column (optional)<select id="cType"></select></label>
+          <label>Total rooms (optional, for occupancy)<input type="number" id="rooms" min="1" step="1"></label>
+          <label>Months to forecast<select id="horizon"><option>3</option><option selected>6</option><option>12</option></select></label>
+        </div>
+        <button class="btn" id="runBtn" type="submit">Run forecast</button>
+      </form>
+    </div>
+    <p class="info"><strong>What the file needs:</strong> a date column and a room-nights column (or one row per room night), covering at least 24 months. Dates like 2025-03-14 work best. Remove guest names and personal details first, because only totals by date are needed.</p>
+    <p class="info"><strong>Privacy:</strong> when you click Run forecast, the file is sent to your own forecasting server, processed in memory and not saved by the app. Your hosting provider may keep basic request logs.</p>
+  </div>
+</section>
+
+<section id="forecasts" class="view" hidden>
+  <div class="head"><h1>Forecasts</h1><p>Statistical estimates built from the file you uploaded.</p></div>
+  <div id="fcEmpty" class="empty">No forecast yet. Add a CSV on the <a href="#data">Historical Data</a> page and run a forecast.</div>
+  <div id="fcBody" hidden>
+    <p class="warn" id="acc"></p>
+    <label class="inline" for="roomType">Room type<select id="roomType"></select></label>
+    <article class="card">
+      <h2>Room-night demand for the selected room type</h2>
+      <div class="chart" id="chartFc"></div>
+      <ul class="legend"><li><i class="sw hist"></i>History</li><li><i class="sw fc"></i>Forecast</li><li><i class="sw band"></i>Likely range (about 80%)</li></ul>
+    </article>
+    <article class="card"><h2>Monthly forecast</h2>
+        <div class="tw"><table><thead><tr><th>Month</th><th>Room nights</th><th>Without events</th><th>Event effect</th><th>Likely range</th><th>Occupancy</th><th>Revenue</th></tr></thead><tbody id="monthRows"></tbody></table></div>
+        <p class="muted fine">Occupancy needs total rooms and shows for all room types combined. Revenue assumes prices stay the same.</p><p class="muted fine" id="effects"></p></article>
+      <article class="card"><h2 id="roomHead">Room types</h2>
+        <div class="tw"><table><thead><tr><th>Type</th><th>Room nights</th><th>Revenue</th><th>Test error</th></tr></thead><tbody id="roomRows"></tbody></table></div>
+        <p class="muted fine" id="skipped"></p></article>
+  </div>
+</section>
+
+<section id="events" class="view" hidden>
+  <div class="head"><h1>Events and context</h1><p>Record anything that could change demand. <span id="eventCount">0</span> saved in this browser. They are used in the forecast, based on the assumptions below.</p></div>
+  <article class="card">
+    <h2>How much each event changes demand</h2>
+    <p class="muted fine">Each event changes that month’s room nights by the percentage for its impact level. The starting values are guesses, not facts, so replace them with your own judgement. When your data has at least 3 past months with events at a level, the forecast uses what your data shows instead. Several events in one month add together, and the total for a month is capped at 50% either way.</p>
+    <div class="fields">
+      <label>High increase (%)<input type="number" id="aUp2" value="8" step="1" min="-50" max="100"></label>
+      <label>Moderate increase (%)<input type="number" id="aUp1" value="4" step="1" min="-50" max="100"></label>
+      <label>Low or neutral (%)<input type="number" id="aFlat" value="0" step="1" min="-50" max="100"></label>
+      <label>Likely decrease (%)<input type="number" id="aDown" value="-4" step="1" min="-50" max="100"></label>
+    </div>
+    <p class="info">Changes apply the next time you run a forecast on the Historical Data page.</p>
+  </article>
+  <div class="split-l">
+    <form class="card" id="eventForm" novalidate>
+      <h2>Add an event</h2>
+      <label>Event name<input name="name" maxlength="80" required placeholder="Regional tourism conference"></label>
+      <label>Date<input type="date" name="date" required></label>
+      <label>Type<select name="type"><option>Conference</option><option>Public holiday</option><option>Concert or festival</option><option>Sports event</option><option>Local occasion</option><option>Other</option></select></label>
+      <label>Expected impact on demand<select name="impact"><option value="up2">High increase</option><option value="up1" selected>Moderate increase</option><option value="flat">Low or neutral</option><option value="down">Likely decrease</option></select></label>
+      <label>Description<textarea name="desc" rows="3" maxlength="300" placeholder="Expected attendance, nearby venues, group blocks..."></textarea></label>
+      <p class="error" id="eventError" role="alert" hidden></p>
+      <button class="btn" type="submit">Add event</button>
+    </form>
+    <article class="card"><h2>Upcoming and saved events</h2><div id="eventList"></div></article>
+  </div>
+</section>
+</main>
+<footer>Staywise. Forecasts are statistical estimates, not guarantees.</footer>
+<script src="script.js"></script>
+</body>
+</html>

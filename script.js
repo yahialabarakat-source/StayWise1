@@ -1,7 +1,7 @@
 "use strict";
 // After you deploy the backend, replace this with your server address,
 // for example "https://staywise-api.onrender.com" (no slash at the end).
-const API_URL = "http://localhost:5000";
+const API_URL = "https://staywise-api-v2.onrender.com";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

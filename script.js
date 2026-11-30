@@ -1,7 +1,7 @@
 "use strict";
 // After you deploy the backend, replace this with your server address,
 // for example "https://staywise-api.onrender.com" (no slash at the end).
-const API_URL = "https://staywise-api-v2.onrender.com";
+const API_URL = "http://localhost:5000";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -90,6 +90,7 @@ function chart(el, s) {
 
 /* ---------- Showing results ---------- */
 let result = null;
+const seriesFor = key => !result ? undefined : key === "All" ? result.series.All : key.startsWith("board:") ? (result.boards || {})[key.slice(6)] : key.startsWith("room:") ? result.series[key.slice(5)] : undefined;
 const DEFAULTS = { nDemand: "Appears after you run a forecast", nOcc: "Needs total rooms on the Historical Data page", nRev: "Needs a revenue column", kCovNote: `Add a CSV on the <a href="#data">Historical Data</a> page.` };
 
 function render() {
@@ -112,14 +113,15 @@ function render() {
   $("#kCov").textContent = ml(meta.start) + " to " + ml(meta.end);
   $("#kCovNote").innerHTML = `${meta.months} months in ${esc(result.file)}` + (meta.dropped_partial_month ? `. ${ml(meta.dropped_partial_month)} was left out because it is incomplete.` : "");
   chart($("#chartDash"), all.demand);
-  const sel = $("#roomType"), keep = sel.value;
-  sel.innerHTML = Object.keys(result.series).map(k => `<option value="${esc(k)}">${k === "All" ? "All room types" : esc(k)}</option>`).join("");
-  sel.value = result.series[keep] ? keep : "All";
+  const sel = $("#roomType"), keep = sel.value, rooms = Object.keys(result.series).filter(k => k !== "All"), boards = Object.keys(result.boards || {});
+  const group = (label, pre, names) => names.length ? `<optgroup label="${label}">${names.map(k => `<option value="${pre}${esc(k)}">${esc(k)}</option>`).join("")}</optgroup>` : "";
+  sel.innerHTML = `<option value="All">All rooms combined</option>` + group("Room types", "room:", rooms) + group("Board types", "board:", boards);
+  sel.value = seriesFor(keep) ? keep : "All";
   renderFc();
 }
 
 function renderFc() {
-  const key = $("#roomType").value, s = result.series[key], rev = s.revenue ? s.revenue.forecast : null;
+  const key = $("#roomType").value, s = seriesFor(key) || result.series.All, rev = s.revenue ? s.revenue.forecast : null;
   chart($("#chartFc"), s.demand);
   $("#monthRows").innerHTML = s.demand.forecast.map((p, j) => {
     const occ = key === "All" && result.rooms > 0 ? pct(p[1] / (result.rooms * dim(p[0]))) : "n/a";
@@ -130,6 +132,7 @@ function renderFc() {
   $("#acc").innerHTML = a
     ? `<strong>Accuracy test.</strong> The last ${a.months_tested} months were hidden and forecast again, without event adjustments. The model was off by ${a.model_error_pct}% on average. The simple \u201csame month last year\u201d method was off by ${a.baseline_error_pct}%. ${a.model_error_pct < a.baseline_error_pct ? "The model did better on this test." : "The model did not beat the simple method on this test, so treat these forecasts with extra caution."} Past accuracy does not guarantee future accuracy.`
     : `<strong>No accuracy test.</strong> At least 30 months of history are needed to test the model on past months. Treat these forecasts with caution.`;
+  const tn = $("#thinNote"); tn.hidden = !s.thin; tn.textContent = s.thin || "";
   const types = Object.keys(result.series).filter(k => k !== "All");
   $("#roomHead").textContent = "Room types for " + ml(result.series.All.demand.forecast[0][0]);
   $("#roomRows").innerHTML = types.length ? types.map(k => {
@@ -137,6 +140,14 @@ function renderFc() {
     return `<tr><td>${esc(k)}</td><td>${fmt(t.demand.forecast[0][1])}</td><td>${t.revenue ? fmt(t.revenue.forecast[0][1]) : "n/a"}</td><td>${t.demand.accuracy ? t.demand.accuracy.model_error_pct + "%" : "n/a"}</td></tr>`;
   }).join("") : `<tr><td colspan="4">No room type column was chosen.</td></tr>`;
   $("#skipped").textContent = Object.entries(result.skipped).map(([k, v]) => `${k}: ${v}`).join(" ");
+  const bk = Object.keys(result.boards || {}), bs = result.skipped_boards || {};
+  $("#boardCard").hidden = !bk.length && !Object.keys(bs).length;
+  $("#boardHead").textContent = "Board types for " + ml(result.series.All.demand.forecast[0][0]);
+  $("#boardRows").innerHTML = bk.length ? bk.map(k => {
+    const t = result.boards[k];
+    return `<tr><td>${esc(k)}</td><td>${fmt(t.demand.forecast[0][1])}</td><td>${t.revenue ? fmt(t.revenue.forecast[0][1]) : "n/a"}</td><td>${t.demand.accuracy ? t.demand.accuracy.model_error_pct + "%" : "n/a"}</td><td>${t.thin ? "Rough: low or uneven volume" : ""}</td></tr>`;
+  }).join("") : `<tr><td colspan="5">No board type could be forecast.</td></tr>`;
+  $("#boardSkipped").textContent = Object.entries(bs).map(([k, v]) => `${k}: ${v}`).join(" ");
   const lv = { up2: "High increase", up1: "Moderate increase", flat: "Low or neutral", down: "Likely decrease" };
   $("#effects").textContent = (result.stale ? "Your events or assumptions changed after this forecast. Run the forecast again on the Historical Data page to include the changes. " : "")
     + (result.events_applied ? `${result.events_applied} listed event(s) fall in the forecast months. ` : "No listed events fall in the forecast months, so the forecast has no event adjustment. ")
@@ -170,10 +181,11 @@ function showFile(file, rows) {
   $("#prevBody").innerHTML = data.slice(0, 5).map(r => "<tr>" + head.map((_, i) => `<td>${esc(r[i] ?? "")}</td>`).join("") + "</tr>").join("");
   const opt = (v, t) => `<option value="${esc(v)}">${esc(t || "(blank)")}</option>`, cols = head.map(h => opt(h, h)).join("");
   const pick = (re, none = "") => head.find(h => re.test(h)) ?? none;
-  $("#cDate").innerHTML = cols; $("#cDate").value = pick(/date|day|stay|month/i, head[0]);
+  $("#cDate").innerHTML = cols; $("#cDate").value = pick(/date|day|month/i, head[0]);
   $("#cValue").innerHTML = opt("", "(count each row as one room night)") + cols; $("#cValue").value = pick(/night|sold|occupied|demand|rooms/i);
   $("#cRev").innerHTML = opt("", "(none)") + cols; $("#cRev").value = pick(/revenue|amount|sales/i);
-  $("#cType").innerHTML = opt("", "(none)") + cols; $("#cType").value = pick(/room.?type|category|type/i);
+  $("#cType").innerHTML = opt("", "(none)") + cols; $("#cType").value = pick(/room.?type|category/i);
+  $("#cBoard").innerHTML = opt("", "(none)") + cols; $("#cBoard").value = pick(/board|stay.?type|meal/i);
   $("#fileInfo").hidden = false;
 }
 
@@ -205,7 +217,7 @@ $("#fcForm").addEventListener("submit", async ev => {
   if (!file) { status("error", "Choose a CSV file first."); return; }
   const fd = new FormData();
   fd.append("file", file);
-  [["date_col", "cDate"], ["value_col", "cValue"], ["revenue_col", "cRev"], ["type_col", "cType"], ["horizon", "horizon"]].forEach(([k, id]) => fd.append(k, $("#" + id).value));
+  [["date_col", "cDate"], ["value_col", "cValue"], ["revenue_col", "cRev"], ["type_col", "cType"], ["board_col", "cBoard"], ["horizon", "horizon"]].forEach(([k, id]) => fd.append(k, $("#" + id).value));
   fd.append("events", JSON.stringify(events.map(e => ({ date: e.date, impact: e.impact }))));
   fd.append("assumed", JSON.stringify(assumed()));
   btn.disabled = true;

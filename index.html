@@ -58,6 +58,7 @@
           <label>Room nights column<select id="cValue"></select></label>
           <label>Revenue column (optional)<select id="cRev"></select></label>
           <label>Room type column (optional)<select id="cType"></select></label>
+          <label>Board type column (optional, e.g. BB, HB, FB)<select id="cBoard"></select></label>
           <label>Total rooms (optional, for occupancy)<input type="number" id="rooms" min="1" step="1"></label>
           <label>Months to forecast<select id="horizon"><option>3</option><option selected>6</option><option>12</option></select></label>
         </div>
@@ -74,9 +75,10 @@
   <div id="fcEmpty" class="empty">No forecast yet. Add a CSV on the <a href="#data">Historical Data</a> page and run a forecast.</div>
   <div id="fcBody" hidden>
     <p class="warn" id="acc"></p>
-    <label class="inline" for="roomType">Room type<select id="roomType"></select></label>
+    <p class="warn" id="thinNote" hidden></p>
+    <label class="inline" for="roomType">View<select id="roomType"></select></label>
     <article class="card">
-      <h2>Room-night demand for the selected room type</h2>
+      <h2>Room-night demand for the selected view</h2>
       <div class="chart" id="chartFc"></div>
       <ul class="legend"><li><i class="sw hist"></i>History</li><li><i class="sw fc"></i>Forecast</li><li><i class="sw band"></i>Likely range (about 80%)</li></ul>
     </article>
@@ -86,6 +88,10 @@
       <article class="card"><h2 id="roomHead">Room types</h2>
         <div class="tw"><table><thead><tr><th>Type</th><th>Room nights</th><th>Revenue</th><th>Test error</th></tr></thead><tbody id="roomRows"></tbody></table></div>
         <p class="muted fine" id="skipped"></p></article>
+      <article class="card" id="boardCard" hidden><h2 id="boardHead">Board types</h2>
+        <div class="tw"><table><thead><tr><th>Board type</th><th>Room nights</th><th>Revenue</th><th>Test error</th><th>Note</th></tr></thead><tbody id="boardRows"></tbody></table></div>
+        <p class="muted fine">Board types are forecast across all rooms combined. Months with no rows count as zero.</p>
+        <p class="muted fine" id="boardSkipped"></p></article>
   </div>
 </section>
 

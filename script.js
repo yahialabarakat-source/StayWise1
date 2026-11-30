@@ -130,10 +130,16 @@ function renderFc() {
   const key = $("#roomType").value, s = seriesFor(key) || result.series.All, rev = s.revenue ? s.revenue.forecast : null;
   chart($("#chartFc"), s.demand);
   $("#monthRows").innerHTML = s.demand.forecast.map((p, j) => {
-    const occ = key === "All" && result.rooms > 0 ? pct(p[1] / (result.rooms * dim(p[0]))) : "n/a";
+    const occ = result.rooms > 0 ? pct(p[1] / (result.rooms * dim(p[0]))) : "n/a";
     const ep = s.demand.effect_pct[j];
     return `<tr><td>${full(p[0])}</td><td>${fmt(p[1])}</td><td>${fmt(s.demand.baseline[j])}</td><td>${ep ? (ep > 0 ? "+" : "") + ep + "%" : "none"}</td><td>${fmt(p[2])} to ${fmt(p[3])}</td><td>${occ}</td><td>${rev ? fmt(rev[j][1]) : "n/a"}</td></tr>`;
   }).join("");
+  // For one room or board type, the same division gives its share of the whole hotel's capacity.
+  $("#occHead").textContent = key === "All" ? "Occupancy" : "Share of hotel capacity";
+  const over = result.rooms > 0 && result.series.All.demand.forecast.some(p => p[1] > result.rooms * dim(p[0]));
+  $("#occNote").textContent = !(result.rooms > 0) ? "Enter the total rooms above to see occupancy."
+    : over ? "Occupancy is above 100% in at least one month, so the total rooms number is probably too low (or the data counts more than the rooms you entered)."
+    : key === "All" ? "" : "This is the part of all hotel rooms used by this type. It is not how full this type's own rooms are.";
   const a = s.demand.accuracy;
   $("#acc").innerHTML = a
     ? `<strong>Accuracy test.</strong> The last ${a.months_tested} months were hidden and forecast again, without event adjustments. The model was off by ${a.model_error_pct}% on average. The simple \u201csame month last year\u201d method was off by ${a.baseline_error_pct}%. ${a.model_error_pct < a.baseline_error_pct ? "The model did better on this test." : "The model did not beat the simple method on this test, so treat these forecasts with extra caution."} Past accuracy does not guarantee future accuracy.`
@@ -161,6 +167,12 @@ function renderFc() {
 }
 // The View menus on the Forecasts and Tables pages always show the same choice.
 ["#roomType", "#roomType2"].forEach(id => $(id).addEventListener("change", e => { $("#roomType").value = $("#roomType2").value = e.target.value; renderFc(); }));
+
+// Total rooms can be typed on either page. Occupancy updates at once, without running the forecast again.
+["#rooms", "#rooms2"].forEach(id => $(id).addEventListener("input", e => {
+  $("#rooms").value = $("#rooms2").value = e.target.value;
+  if (result) { result.rooms = +e.target.value || 0; render(); }
+}));
 
 /* ---------- Historical data: read the CSV header in the browser ---------- */
 function parseCSV(text) {
@@ -236,7 +248,7 @@ $("#fcForm").addEventListener("submit", async ev => {
     if (!res.ok) throw new Error(data.error || `The server answered with an error (${res.status}).`);
     if (!data.series) throw new Error("The server's answer could not be read. Try again.");
     try {
-      result = data; result.rooms = +$("#rooms").value || 0; result.file = file.name;
+      result = data; result.rooms = +$("#rooms").value || 0; $("#rooms2").value = $("#rooms").value; result.file = file.name;
       render();
     } catch (err) {
       console.error(err);

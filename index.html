@@ -92,9 +92,10 @@
     <p class="warn" id="acc"></p>
     <p class="warn" id="thinNote" hidden></p>
     <label class="inline" for="roomType2">View<select id="roomType2"></select></label>
+    <label class="inline" for="rooms2">Total rooms (for occupancy)<input type="number" id="rooms2" min="1" step="1"></label>
     <article class="card"><h2>Monthly forecast</h2>
-        <div class="tw"><table><thead><tr><th>Month</th><th>Room nights</th><th>Without events</th><th>Event effect</th><th>Likely range</th><th>Occupancy</th><th>Revenue</th></tr></thead><tbody id="monthRows"></tbody></table></div>
-        <p class="muted fine">Occupancy needs total rooms and shows for all room types combined. Revenue assumes prices stay the same.</p><p class="muted fine" id="effects"></p></article>
+        <div class="tw"><table><thead><tr><th>Month</th><th>Room nights</th><th>Without events</th><th>Event effect</th><th>Likely range</th><th id="occHead">Occupancy</th><th>Revenue</th></tr></thead><tbody id="monthRows"></tbody></table></div>
+        <p class="muted fine">Occupancy = room nights &divide; (total rooms &times; days in the month). Revenue assumes prices stay the same.</p><p class="muted fine" id="occNote"></p><p class="muted fine" id="effects"></p></article>
       <article class="card"><h2 id="roomHead">Room types</h2>
         <div class="tw"><table><thead><tr><th>Type</th><th>Room nights</th><th>Revenue</th><th>Test error</th></tr></thead><tbody id="roomRows"></tbody></table></div>
         <p class="muted fine" id="skipped"></p></article>
@@ -134,6 +135,6 @@
 </section>
 </main>
 <footer>Staywise. Forecasts are statistical estimates, not guarantees.</footer>
-<script src="script.js?v=2"></script>
+<script src="script.js?v=3"></script>
 </body>
 </html>

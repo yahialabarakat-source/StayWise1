@@ -8,6 +8,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = n => Math.round(n).toLocaleString("en-US");
 const pct = n => (n * 100).toFixed(1) + "%";
+const full = m => { const [y, mo] = m.split("-").map(Number); return new Date(y, mo - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" }); };
 const ml = m => { const [y, mo] = m.split("-").map(Number); return new Date(y, mo - 1, 1).toLocaleString("en-US", { month: "short" }) + " \u2019" + String(y).slice(2); };
 const dim = m => { const [y, mo] = m.split("-").map(Number); return new Date(y, mo, 0).getDate(); };
 
@@ -91,19 +92,23 @@ function chart(el, s) {
 /* ---------- Showing results ---------- */
 let result = null;
 const seriesFor = key => !result ? undefined : key === "All" ? result.series.All : key.startsWith("board:") ? (result.boards || {})[key.slice(6)] : key.startsWith("room:") ? result.series[key.slice(5)] : undefined;
-const DEFAULTS = { nDemand: "Appears after you run a forecast", nOcc: "Needs total rooms on the Historical Data page", nRev: "Needs a revenue column", kCovNote: `Add a CSV on the <a href="#data">Historical Data</a> page.` };
+const DEFAULTS = { nPeriod: "Appears after you run a forecast", nDemand: "Appears after you run a forecast", nOcc: "Needs total rooms on the Historical Data page", nRev: "Needs a revenue column", kCovNote: `Add a CSV on the <a href="#data">Historical Data</a> page.` };
 
 function render() {
   const has = !!result;
   $("#fcBody").hidden = !has; $("#fcEmpty").hidden = has;
+  $("#tbBody").hidden = !has; $("#tbEmpty").hidden = has;
   if (!has) {
-    ["kDemand", "kOcc", "kRev"].forEach(id => { $("#" + id).textContent = "-"; });
+    ["kPeriod", "kDemand", "kOcc", "kRev"].forEach(id => { $("#" + id).textContent = "-"; });
     $("#kCov").textContent = "None yet";
     Object.entries(DEFAULTS).forEach(([id, t]) => { $("#" + id).innerHTML = t; });
     $("#chartDash").innerHTML = `<div class="empty">No forecast yet. Add a CSV on the Historical Data page and run a forecast.</div>`;
     return;
   }
   const all = result.series.All, f0 = all.demand.forecast[0], meta = result.meta;
+  const months = all.demand.forecast, first = months[0][0], last = months[months.length - 1][0];
+  $("#kPeriod").textContent = full(first) + (first === last ? "" : " to " + full(last));
+  $("#nPeriod").textContent = `Starts 1 ${full(first)}, ends ${dim(last)} ${full(last)}`;
   $("#kDemand").textContent = fmt(f0[1]);
   $("#nDemand").textContent = "Forecast for " + ml(f0[0]) + (all.demand.effect_pct[0] ? " (includes event effects)" : "");
   $("#kOcc").textContent = result.rooms > 0 ? pct(f0[1] / (result.rooms * dim(f0[0]))) : "n/a";
@@ -113,10 +118,11 @@ function render() {
   $("#kCov").textContent = ml(meta.start) + " to " + ml(meta.end);
   $("#kCovNote").innerHTML = `${meta.months} months in ${esc(result.file)}` + (meta.dropped_partial_month ? `. ${ml(meta.dropped_partial_month)} was left out because it is incomplete.` : "");
   chart($("#chartDash"), all.demand);
-  const sel = $("#roomType"), keep = sel.value, rooms = Object.keys(result.series).filter(k => k !== "All"), boards = Object.keys(result.boards || {});
+  const sel = $("#roomType"), sel2 = $("#roomType2"), keep = sel.value, rooms = Object.keys(result.series).filter(k => k !== "All"), boards = Object.keys(result.boards || {});
   const group = (label, pre, names) => names.length ? `<optgroup label="${label}">${names.map(k => `<option value="${pre}${esc(k)}">${esc(k)}</option>`).join("")}</optgroup>` : "";
   sel.innerHTML = `<option value="All">All rooms combined</option>` + group("Room types", "room:", rooms) + group("Board types", "board:", boards);
-  sel.value = seriesFor(keep) ? keep : "All";
+  sel2.innerHTML = sel.innerHTML;
+  sel.value = sel2.value = seriesFor(keep) ? keep : "All";
   renderFc();
 }
 
@@ -126,7 +132,7 @@ function renderFc() {
   $("#monthRows").innerHTML = s.demand.forecast.map((p, j) => {
     const occ = key === "All" && result.rooms > 0 ? pct(p[1] / (result.rooms * dim(p[0]))) : "n/a";
     const ep = s.demand.effect_pct[j];
-    return `<tr><td>${ml(p[0])}</td><td>${fmt(p[1])}</td><td>${fmt(s.demand.baseline[j])}</td><td>${ep ? (ep > 0 ? "+" : "") + ep + "%" : "none"}</td><td>${fmt(p[2])} to ${fmt(p[3])}</td><td>${occ}</td><td>${rev ? fmt(rev[j][1]) : "n/a"}</td></tr>`;
+    return `<tr><td>${full(p[0])}</td><td>${fmt(p[1])}</td><td>${fmt(s.demand.baseline[j])}</td><td>${ep ? (ep > 0 ? "+" : "") + ep + "%" : "none"}</td><td>${fmt(p[2])} to ${fmt(p[3])}</td><td>${occ}</td><td>${rev ? fmt(rev[j][1]) : "n/a"}</td></tr>`;
   }).join("");
   const a = s.demand.accuracy;
   $("#acc").innerHTML = a
@@ -134,7 +140,7 @@ function renderFc() {
     : `<strong>No accuracy test.</strong> At least 30 months of history are needed to test the model on past months. Treat these forecasts with caution.`;
   const tn = $("#thinNote"); tn.hidden = !s.thin; tn.textContent = s.thin || "";
   const types = Object.keys(result.series).filter(k => k !== "All");
-  $("#roomHead").textContent = "Room types for " + ml(result.series.All.demand.forecast[0][0]);
+  $("#roomHead").textContent = "Room types for " + full(result.series.All.demand.forecast[0][0]);
   $("#roomRows").innerHTML = types.length ? types.map(k => {
     const t = result.series[k];
     return `<tr><td>${esc(k)}</td><td>${fmt(t.demand.forecast[0][1])}</td><td>${t.revenue ? fmt(t.revenue.forecast[0][1]) : "n/a"}</td><td>${t.demand.accuracy ? t.demand.accuracy.model_error_pct + "%" : "n/a"}</td></tr>`;
@@ -142,7 +148,7 @@ function renderFc() {
   $("#skipped").textContent = Object.entries(result.skipped).map(([k, v]) => `${k}: ${v}`).join(" ");
   const bk = Object.keys(result.boards || {}), bs = result.skipped_boards || {};
   $("#boardCard").hidden = !bk.length && !Object.keys(bs).length;
-  $("#boardHead").textContent = "Board types for " + ml(result.series.All.demand.forecast[0][0]);
+  $("#boardHead").textContent = "Board types for " + full(result.series.All.demand.forecast[0][0]);
   $("#boardRows").innerHTML = bk.length ? bk.map(k => {
     const t = result.boards[k];
     return `<tr><td>${esc(k)}</td><td>${fmt(t.demand.forecast[0][1])}</td><td>${t.revenue ? fmt(t.revenue.forecast[0][1]) : "n/a"}</td><td>${t.demand.accuracy ? t.demand.accuracy.model_error_pct + "%" : "n/a"}</td><td>${t.thin ? "Rough: low or uneven volume" : ""}</td></tr>`;
@@ -153,7 +159,8 @@ function renderFc() {
     + (result.events_applied ? `${result.events_applied} listed event(s) fall in the forecast months. ` : "No listed events fall in the forecast months, so the forecast has no event adjustment. ")
     + "Effect used per event: " + Object.entries(result.effects).map(([k, v]) => `${lv[k]} ${v.pct > 0 ? "+" : ""}${v.pct}% (${v.source})`).join("; ") + ".";
 }
-$("#roomType").addEventListener("change", renderFc);
+// The View menus on the Forecasts and Tables pages always show the same choice.
+["#roomType", "#roomType2"].forEach(id => $(id).addEventListener("change", e => { $("#roomType").value = $("#roomType2").value = e.target.value; renderFc(); }));
 
 /* ---------- Historical data: read the CSV header in the browser ---------- */
 function parseCSV(text) {
@@ -221,22 +228,31 @@ $("#fcForm").addEventListener("submit", async ev => {
   fd.append("events", JSON.stringify(events.map(e => ({ date: e.date, impact: e.impact }))));
   fd.append("assumed", JSON.stringify(assumed()));
   btn.disabled = true;
-  status("loading", `<span class="spin"></span>Sending the file to the forecasting server and fitting the model. The first request can take up to a minute if the server was asleep.`);
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 150000);
+  status("loading", `<span class="spin"></span>Sending the file to the forecasting server and fitting the model. This can take a few minutes on the free server, especially with room type or board type columns.`);
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 330000);
   try {
     const res = await fetch(API_URL + "/api/forecast", { method: "POST", body: fd, signal: ctl.signal });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `The server answered with an error (${res.status}).`);
-    result = data; result.rooms = +$("#rooms").value || 0; result.file = file.name;
-    render();
-    status("ok", "Forecast ready. It is shown on the Dashboard and Forecasts pages.");
+    if (!data.series) throw new Error("The server's answer could not be read. Try again.");
+    try {
+      result = data; result.rooms = +$("#rooms").value || 0; result.file = file.name;
+      render();
+    } catch (err) {
+      console.error(err);
+      result = null;
+      throw new Error("The forecast arrived, but the page could not display it: " + err.message);
+    }
+    status("ok", "Forecast ready. It is shown on the Dashboard, Forecasts and Tables pages.");
     location.hash = "#dashboard";
   } catch (err) {
+    console.error(err);
     status("error", esc(err.name === "AbortError" ? "The server took too long to answer. Try again in a minute."
-      : err instanceof TypeError ? "Could not reach the forecasting server. Check that API_URL at the top of script.js is your server address and that the server is running."
+      : err.message === "Failed to fetch" || /NetworkError|Load failed/.test(err.message) ? "The connection to the forecasting server failed. The server may be waking up or may have run out of time. Wait a minute and try again."
       : err.message));
   } finally { clearTimeout(timer); btn.disabled = false; }
 });
 
 /* ---------- Start ---------- */
 route(); render(); renderEvents();
+fetch(API_URL + "/").catch(() => { /* wakes the free server early; errors do not matter here */ });

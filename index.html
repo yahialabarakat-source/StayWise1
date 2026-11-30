@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staywise: Hotel Demand Forecasting</title>
 <meta name="description" content="Staywise forecasts hotel room-night demand from your own historical data.">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -15,15 +15,17 @@
     <a href="#dashboard" data-view="dashboard">Dashboard</a>
     <a href="#data" data-view="data">Historical Data</a>
     <a href="#forecasts" data-view="forecasts">Forecasts</a>
+    <a href="#tables" data-view="tables">Tables</a>
     <a href="#events" data-view="events">Events</a>
   </nav>
 </header>
-<div class="banner" role="note"><strong>Forecasts are estimates.</strong> They are built from the data you upload and can be wrong. Check the accuracy note on the Forecasts page.</div>
+<div class="banner" role="note"><strong>Forecasts are estimates.</strong> They are built from the data you upload and can be wrong. Check the accuracy note on the Tables page.</div>
 
 <main>
 <section id="dashboard" class="view">
   <div class="head"><h1>Demand overview</h1><p>Your forecast appears here after you run one on the Historical Data page.</p></div>
   <div class="kpis">
+    <article class="card kpi"><h3>Forecast period</h3><p class="big period" id="kPeriod">-</p><small id="nPeriod"></small></article>
     <article class="card kpi"><h3>Room-night demand</h3><p class="big" id="kDemand">-</p><small id="nDemand"></small></article>
     <article class="card kpi"><h3>Occupancy rate</h3><p class="big" id="kOcc">-</p><small id="nOcc"></small></article>
     <article class="card kpi"><h3>Room revenue</h3><p class="big" id="kRev">-</p><small id="nRev"></small></article>
@@ -60,7 +62,7 @@
           <label>Room type column (optional)<select id="cType"></select></label>
           <label>Board type column (optional, e.g. BB, HB, FB)<select id="cBoard"></select></label>
           <label>Total rooms (optional, for occupancy)<input type="number" id="rooms" min="1" step="1"></label>
-          <label>Months to forecast<select id="horizon"><option>3</option><option selected>6</option><option>12</option></select></label>
+          <label>Months to forecast<select id="horizon"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
         </div>
         <button class="btn" id="runBtn" type="submit">Run forecast</button>
       </form>
@@ -74,14 +76,22 @@
   <div class="head"><h1>Forecasts</h1><p>Statistical estimates built from the file you uploaded.</p></div>
   <div id="fcEmpty" class="empty">No forecast yet. Add a CSV on the <a href="#data">Historical Data</a> page and run a forecast.</div>
   <div id="fcBody" hidden>
-    <p class="warn" id="acc"></p>
-    <p class="warn" id="thinNote" hidden></p>
     <label class="inline" for="roomType">View<select id="roomType"></select></label>
     <article class="card">
       <h2>Room-night demand for the selected view</h2>
       <div class="chart" id="chartFc"></div>
       <ul class="legend"><li><i class="sw hist"></i>History</li><li><i class="sw fc"></i>Forecast</li><li><i class="sw band"></i>Likely range (about 80%)</li></ul>
     </article>
+  </div>
+</section>
+
+<section id="tables" class="view" hidden>
+  <div class="head"><h1>Tables</h1><p>Forecast numbers for each month.</p></div>
+  <div id="tbEmpty" class="empty">No forecast yet. Add a CSV on the <a href="#data">Historical Data</a> page and run a forecast.</div>
+  <div id="tbBody" hidden>
+    <p class="warn" id="acc"></p>
+    <p class="warn" id="thinNote" hidden></p>
+    <label class="inline" for="roomType2">View<select id="roomType2"></select></label>
     <article class="card"><h2>Monthly forecast</h2>
         <div class="tw"><table><thead><tr><th>Month</th><th>Room nights</th><th>Without events</th><th>Event effect</th><th>Likely range</th><th>Occupancy</th><th>Revenue</th></tr></thead><tbody id="monthRows"></tbody></table></div>
         <p class="muted fine">Occupancy needs total rooms and shows for all room types combined. Revenue assumes prices stay the same.</p><p class="muted fine" id="effects"></p></article>
@@ -124,6 +134,6 @@
 </section>
 </main>
 <footer>Staywise. Forecasts are statistical estimates, not guarantees.</footer>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>

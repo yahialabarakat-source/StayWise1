@@ -19,11 +19,13 @@ nav a.active{background:var(--brand);color:#fff}
 main{max-width:1100px;margin:0 auto;padding:1.75rem clamp(1rem,4vw,2rem) 3rem}
 .head{margin-bottom:1.25rem}.head p{margin:.25rem 0 0;color:var(--muted)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.25rem;margin-bottom:1.25rem}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:1rem;margin-bottom:1.25rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.25rem}
 .kpis .card{margin:0}
 .kpi{position:relative;border-top:3px solid var(--brass)}
-.kpi h3{font:600 .9rem system-ui,sans-serif;color:var(--muted);padding-right:3.5rem}
+.kpi h3{font:600 .9rem system-ui,sans-serif;color:var(--muted)}
 .big{font-size:2rem;margin:.35rem 0 .1rem;overflow-wrap:anywhere}
+.big.period{font-size:1.25rem;line-height:1.4}
+.kpi .big:not(.period){font-size:1.7rem}
 small,.muted{color:var(--muted)}.fine{font-size:.85rem;margin:.6rem 0 0}
 .tag{display:inline-block;font-size:.75rem;font-weight:600;padding:.1rem .55rem;border-radius:99px;background:#edf1f3;color:var(--muted)}
 .kpi .tag{position:absolute;top:.9rem;right:.9rem}

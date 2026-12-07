@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Manual · Staywise</title>
+  <link rel="stylesheet" href="user-manual-assets/katex/katex.min.css">
+  <link rel="stylesheet" href="user-manual-assets/user-manual.css">
+</head>
+<body class="um-page">
+
+  <header class="um-topbar">
+    <a class="um-brand" href="index.html#dashboard"><span class="um-logo">S</span>Staywise</a>
+    <button type="button" class="um-menu-btn" aria-expanded="false" aria-controls="um-mainnav">Menu</button>
+    <!-- SITE NAVIGATION: if your other pages have different file names, change these five links -->
+    <nav class="um-mainnav" id="um-mainnav" aria-label="Main">
+      <a href="index.html#dashboard">Dashboard</a>
+      <a href="index.html#data">Historical Data</a>
+      <a href="index.html#forecasts">Forecasts</a>
+      <a href="index.html#tables">Tables</a>
+      <a href="index.html#events">Events</a>
+      <a href="user-manual.html" class="active" aria-current="page">User Manual</a>
+    </nav>
+  </header>
+
+  <div class="um-notice"><strong>Forecasts are estimates.</strong> They are built from the data you upload and can be wrong. Check the accuracy note on the Tables page.</div>
+
+  <main class="um-main">
+    <h1 class="um-title">User manual</h1>
+    <p class="um-subtitle">StayWise; your demand forecasting AI tool</p>
+
+    <div class="um-search um-card">
+      <label for="um-search-input">Search the manual</label>
+      <div class="um-search-row">
+        <input id="um-search-input" type="search" placeholder="For example: missing months, WAPE, events" autocomplete="off">
+        <button type="button" id="um-search-clear" class="um-btn-secondary" hidden>Clear</button>
+      </div>
+      <p id="um-search-status" class="um-search-status" aria-live="polite"></p>
+    </div>
+
+    <div id="um-results" class="um-results um-card" hidden></div>
+
+    <div class="um-tabs" role="tablist" aria-label="Manual sections">
+<button type="button" role="tab" class="um-tab" id="um-s1-tab" aria-controls="um-s1" aria-selected="false" tabindex="-1" data-section="1"><span class="um-tab-num">1</span>About this tool</button>
+<button type="button" role="tab" class="um-tab" id="um-s2-tab" aria-controls="um-s2" aria-selected="false" tabindex="-1" data-section="2"><span class="um-tab-num">2</span>Preparing your data</button>
+<button type="button" role="tab" class="um-tab" id="um-s3-tab" aria-controls="um-s3" aria-selected="false" tabindex="-1" data-section="3"><span class="um-tab-num">3</span>Using the tool</button>
+<button type="button" role="tab" class="um-tab" id="um-s4-tab" aria-controls="um-s4" aria-selected="false" tabindex="-1" data-section="4"><span class="um-tab-num">4</span>Troubleshooting</button>
+<button type="button" role="tab" class="um-tab" id="um-s5-tab" aria-controls="um-s5" aria-selected="false" tabindex="-1" data-section="5"><span class="um-tab-num">5</span>Frequently asked questions</button>
+<button type="button" role="tab" class="um-tab" id="um-s6-tab" aria-controls="um-s6" aria-selected="false" tabindex="-1" data-section="6"><span class="um-tab-num">6</span>How the forecasts work: the mathematics</button>
+<button type="button" role="tab" class="um-tab" id="um-s7-tab" aria-controls="um-s7" aria-selected="false" tabindex="-1" data-section="7"><span class="um-tab-num">7</span>Limitations and future development</button>
+<button type="button" role="tab" class="um-tab" id="um-s8-tab" aria-controls="um-s8" aria-selected="false" tabindex="-1" data-section="8"><span class="um-tab-num">8</span>Glossary</button>
+<button type="button" role="tab" class="um-tab" id="um-s9-tab" aria-controls="um-s9" aria-selected="false" tabindex="-1" data-section="9"><span class="um-tab-num">9</span>Manual updates and feedback</button>
+    </div>
+
+<section class="um-panel um-card" role="tabpanel" id="um-s1" aria-labelledby="um-s1-tab" data-section="1" data-title="1. About this tool" hidden>
+<h2 class="um-panel-title">1. About this tool</h2>
+<nav class="um-onpage" aria-label="In this section"><a href="#um-1-1" data-um-jump="um-1-1">1.1 How to use this manual</a><a href="#um-1-2" data-um-jump="um-1-2">1.2 Quick start</a></nav>
+<div class="um-body">
+<p>The AI-Based Demand Forecasting Tool predicts a hotel's monthly demand for the next 1 to 12 months. It forecasts demand on each room type and board basis. It learns the trend and the yearly seasonal pattern from the hotel's past booking records, and it lets you add upcoming special events so the forecast can take them into account.</p>
+<p><strong>Who this manual is for:</strong> Hotel revenue managers and front-office staff who plan rooms, staff and supplies. You do not need any background in statistics or programming. Technical words are explained in the Glossary (Section 8), and the mathematics is kept in its own section (Section 6) for anyone who wants to check how the numbers are made.</p>
+<p><strong>What the tool does</strong></p>
+<ul>
+<li><p>Reads historical booking data from a CSV file and checks it automatically.</p></li>
+<li><p>Forecasts monthly demand, with an approximate 80% range, for the total, each room type and each board type. It can also forecast revenue if the file has a revenue column.</p></li>
+<li><p>Tests its own accuracy on the last 6 months of your history and compares itself with a simple "same as last year" guess.</p></li>
+<li><p>Adjusts the forecast for special events you enter and learns how big event effects are from your history when there is enough of it.</p></li>
+</ul>
+<p><strong>What the tool does not do</strong></p>
+<p>This is an academic prototype, not a full hotel management system. It does not:</p>
+<ul>
+<li><p>Use room prices, lead time, length of stay or market segment in its forecasts.</p></li>
+<li><p>Forecast room type and board basis combinations (for example "Double BB"); each is forecast on its own.</p></li>
+<li><p>Update itself automatically with tourism trends or competitor prices from the internet.</p></li>
+<li><p>Guarantee accurate forecasts. Every forecast is an estimate, and its quality depends on the data you give it.</p></li>
+</ul>
+<h3 id="um-1-1">1.1 How to use this manual</h3>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Section</th>
+<th>Go here to...</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.2 Start</td>
+<td>Get your first forecast using StayWise.</td>
+</tr>
+<tr class="even">
+<td>2. Preparing your data</td>
+<td>Make a file StayWise can read.</td>
+</tr>
+<tr class="odd">
+<td>3. Using the tool</td>
+<td>Follow each screen step by step and read the results.</td>
+</tr>
+<tr class="even">
+<td>4. Troubleshooting</td>
+<td>Fix an error message or a result that looks wrong.</td>
+</tr>
+<tr class="odd">
+<td>5. Frequently asked questions</td>
+<td>Find a quick answer to the most common questions.</td>
+</tr>
+<tr class="even">
+<td>6. How the forecast works</td>
+<td>Understand the mathematics behind the forecast.</td>
+</tr>
+<tr class="odd">
+<td>7. Limitations and future development</td>
+<td>Know when the data is not to be trusted completely.</td>
+</tr>
+<tr class="even">
+<td>8. Glossary</td>
+<td>Look up a term</td>
+</tr>
+<tr class="odd">
+<td>9. Manual updates and feedback</td>
+<td>Check the version and report a problem</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="um-1-2">1.2 Quick start</h3>
+<ol type="1">
+<li><p>Export at least 24 continuous months of bookings from your system as a CSV file.</p></li>
+<li><p>Make sure the data complies with section 2.</p></li>
+<li><p>Open the website and upload the file (Section 3.3).</p></li>
+<li><p>Choose the date column, and any room type, board basis, value or revenue columns you want.</p></li>
+<li><p>Choose how many months to forecast and add any special events (Section 3.4).</p></li>
+<li><p>Generate the forecast and read the results (Section 3.5). If anything goes wrong, see Section 4.</p></li>
+</ol>
+</div>
+<div class="um-pager"></div>
+</section>
+<section class="um-panel um-card" role="tabpanel" id="um-s2" aria-labelledby="um-s2-tab" data-section="2" data-title="2. Preparing your data" hidden>
+<h2 class="um-panel-title">2. Preparing your data</h2>
+<nav class="um-onpage" aria-label="In this section"><a href="#um-2-1" data-um-jump="um-2-1">2.1 What data the tool needs</a><a href="#um-2-2" data-um-jump="um-2-2">2.2 What the tool does to your data</a><a href="#um-2-3" data-um-jump="um-2-3">2.3 What you should check before uploading</a></nav>
+<div class="um-body">
+<p>The tool can only be as accurate as the data it learns from. It runs a set of automatic checks on every upload, but some problems it cannot detect, so a few checks are your job before you upload (Section 2.3).</p>
+<h3 id="um-2-1">2.1 What data the tool needs</h3>
+<p>Upload your booking history as a <strong>CSV file</strong> of up to <strong>10 MB</strong>. The tool works out the separator by itself. You do not need fixed column names: after uploading, you tell the tool which column holds what.</p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Column you choose</th>
+<th>Required?</th>
+<th>What the tool does with it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Date</td>
+<td>Yes</td>
+<td>Place the dates in one row, the format 2025-03-14 work best.</td>
+</tr>
+<tr class="even">
+<td>Room Nights (how many nights each room is reserved)</td>
+<td>Yes</td>
+<td>Adds these numbers up per month. If you leave it empty, every row counts as 1, so the tool counts rows (bookings) per month.</td>
+</tr>
+<tr class="odd">
+<td>Revenue (rate per night)</td>
+<td>No</td>
+<td>Forecasts monthly revenue as well, using the same method.</td>
+</tr>
+<tr class="even">
+<td>Room type</td>
+<td>No</td>
+<td>Forecasts each room type separately.</td>
+</tr>
+<tr class="odd">
+<td>Board basis</td>
+<td>No</td>
+<td>Forecasts each board type separately.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Room types and board types are forecast <strong>separately</strong>, not in combination. For example, you get a forecast for "Double" and a separate forecast for "BB", not one for "Double BB".</p>
+<p><strong>How much history:</strong> at least <strong>24 continuous months</strong> to get a forecast, and at least <strong>30 months</strong> for the tool to also test its own accuracy (Section 6.7).</p>
+<h3 id="um-2-2">2.2 What the tool does to your data</h3>
+<p>The checks run in this order:</p>
+<ol type="1">
+<li><p><strong>Read the file.</strong> If it cannot be read as a CSV, the tool stops with an error.</p></li>
+<li><p><strong>Check the chosen columns exist.</strong> If a column you picked is not in the file, the tool names it and stops.</p></li>
+<li><p><strong>Read the dates.</strong> If fewer than half of the values in the date column are valid dates, the tool assumes you picked the wrong column and stops. Rows with an unreadable date are ignored.</p></li>
+<li><p><strong>Read the numbers.</strong> In the value and revenue columns, currency signs, commas and spaces are removed, so "JD 1,250" becomes 1250. Rows whose value still is not a number are ignored. The results show how many rows were used out of the total.</p></li>
+<li><p><strong>Add up each month.</strong> All rows in the same calendar month are summed into one monthly total.</p></li>
+<li><p><strong>Drop an incomplete last month.</strong> If the dates are daily-level data and the last date is not the final day of its month, that month is only partly recorded. Counting it would make it look like a sudden drop, so it is removed, and the results say which month was ignored.</p></li>
+<li><p><strong>Check for gaps.</strong> The hotel total and each room type must have rows in every month from start to end. If any month is missing, the tool lists the missing months and stops, because the model needs a continuous monthly data.</p></li>
+<li><p><strong>Board types use zero for empty months.</strong> Board types are lined up on the same months as the hotel total, and a month with no rows for that board type counts as 0 instead of causing an error.</p></li>
+<li><p><strong>Warn about thin board types.</strong> If a board type averages fewer than 5 a month, it is skipped. If it averages under 100 a month, has no rows in more than a quarter of months, or swings a lot between months, it is still forecast but marked as rough.</p></li>
+</ol>
+<p><strong>Example of steps 5 and 8</strong></p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Arrival</th>
+<th>Board basis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>3 Aug 2025</td>
+<td>BB</td>
+</tr>
+<tr class="even">
+<td>15 Aug 2025</td>
+<td>BB</td>
+</tr>
+<tr class="odd">
+<td>20 Aug 2025</td>
+<td>HB</td>
+</tr>
+<tr class="even">
+<td>2 Sep 2025</td>
+<td>BB</td>
+</tr>
+</tbody>
+</table></div>
+<p>With no value column chosen, each row counts as 1:</p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Month</th>
+<th>Total (room nights)</th>
+<th>BB</th>
+<th>HB</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aug 2025</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Sep 2025</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>HB had no rows in September, so step 8 records a 0.</p>
+<h3 id="um-2-3">2.3 What you should check before uploading</h3>
+<p>Ensure the data has the following rows, not the names of the rows but rows specified for the following data:</p>
+<ul>
+<li><p>Dates.</p></li>
+<li><p>Room nights.</p></li>
+<li><p>Rate per night. (if revenue forecast is required)</p></li>
+<li><p>Room Type. (for more specific forecasts)</p></li>
+<li><p>Board Basis. (for more specific forecasting)</p></li>
+<li><p>Also ensure that you know the total number of rooms to get a forecast occupancy rate.</p></li>
+</ul>
+<p>The tool does <strong>not</strong> do the following, so do them in your spreadsheet first:</p>
+<ul>
+<li><p><strong>Remove cancelled bookings</strong> if you only want to forecast bookings that stayed. The tool counts every row it is given.</p></li>
+<li><p><strong>Remove duplicate rows.</strong> A booking exported twice is counted twice.</p></li>
+<li><p><strong>Make labels consistent.</strong> Extra spaces at the start or end are removed, but "BB", "bb" and "Bed &amp; Breakfast" are still treated as three different board types.</p></li>
+<li><p><strong>Fill gaps or trim the file</strong> so the months run continuously.</p></li>
+<li><p><strong>Check for one-off months</strong> (a closure, a one-time event) that could distort the pattern.</p></li>
+</ul>
+<p>Nothing you upload is saved: the file is read in memory to make the forecast and then discarded.</p>
+</div>
+<div class="um-pager"></div>
+</section>
+<section class="um-panel um-card" role="tabpanel" id="um-s3" aria-labelledby="um-s3-tab" data-section="3" data-title="3. Using the tool" hidden>
+<h2 class="um-panel-title">3. Using the tool</h2>
+<nav class="um-onpage" aria-label="In this section"><a href="#um-3-1" data-um-jump="um-3-1">3.1 Before you start</a><a href="#um-3-2" data-um-jump="um-3-2">3.2 Finding your way around</a><a href="#um-3-3" data-um-jump="um-3-3">3.3 Getting a forecast step by step</a><a href="#um-3-4" data-um-jump="um-3-4">3.4 Adding special events</a><a href="#um-3-5" data-um-jump="um-3-5">3.5 Reading the results</a><a href="#um-3-6" data-um-jump="um-3-6">3.6 Keeping forecasts accurate</a></nav>
+<div class="um-body">
+<p>This section takes you through the website from opening it to reading your results.</p>
+<h3 id="um-3-1">3.1 Before you start</h3>
+<p>You will need:</p>
+<ul>
+<li><p>A computer with an internet connection and a web browser.</p></li>
+<li><p>Your booking history as a CSV file under 10 MB, covering at least 24 continuous months (see Section 2).</p></li>
+<li><p>A list of any special events in the months you want to forecast, and, if you know them, past events in your history (optional).</p></li>
+</ul>
+<h3 id="um-3-2">3.2 Finding your way around</h3>
+<p>When you open the website, you will be greeted with the dashboard, this is where you will find a general overview of the data and forecast, it should look like this:</p>
+<p><a class="um-shot-link" href="user-manual-assets/images/image1.png" rel="noopener" target="_blank"><img alt="Staywise dashboard" class="um-shot" loading="lazy" src="user-manual-assets/images/image1.png"/></a></p>
+<p>Website Dashboard</p>
+<p>The next step is to upload your CSV file; you can either navigate to the “Historical Data” by clicking it in the top right or the blue link under the “Historical Data Coverage” box, that tab is where you can upload the data to generate your forecast.</p>
+<h3 id="um-3-3">3.3 Getting a forecast step by step</h3>
+<ol type="1">
+<li><p><strong>Upload your CSV file.</strong> If the file is over 10 MB or is not a CSV, you will see an error straight away (Section 4.1).</p></li>
+</ol>
+<p><a class="um-shot-link" href="user-manual-assets/images/image2.png" rel="noopener" target="_blank"><img alt="Uploading a CSV file on the Historical Data page" class="um-shot" loading="lazy" src="user-manual-assets/images/image2.png"/></a></p>
+<p>Upload the file here by choosing it after clicking “Choose file”</p>
+<ol start="2" type="1">
+<li><p><strong>Choose your columns.</strong> The date and room night columns are required. The others are optional:</p>
+<ul>
+<li><p><strong>Value:</strong> a number to add up, such as rooms or room nights. Leave it empty to count bookings (one row = one booking).</p></li>
+<li><p><strong>Revenue:</strong> to get a revenue forecast too.</p></li>
+<li><p><strong>Room type</strong> and <strong>board basis:</strong> to get separate forecasts for each.</p></li>
+</ul></li>
+<li><p><a class="um-shot-link" href="user-manual-assets/images/image3.png" rel="noopener" target="_blank"><img alt="Choosing the forecast horizon" class="um-shot" loading="lazy" src="user-manual-assets/images/image3.png"/></a><strong>Choose how many months to forecast.</strong> Any number from 1 to 12. If you do not choose, the tool forecasts 6 months. Near months are more reliable than distant ones.</p></li>
+<li><p><strong>Add special events (optional).</strong> See Section 3.4.</p></li>
+<li><p><strong>Generate the forecast.</strong> Large files with many breakdowns can take a little while.</p></li>
+</ol>
+<p><a class="um-shot-link" href="user-manual-assets/images/image4.png" rel="noopener" target="_blank"><img alt="Forecast results: chart" class="um-shot" loading="lazy" src="user-manual-assets/images/image4.png"/></a></p>
+<p><a class="um-shot-link" href="user-manual-assets/images/image5.png" rel="noopener" target="_blank"><img alt="Forecast results: table" class="um-shot" loading="lazy" src="user-manual-assets/images/image5.png"/></a></p>
+<p>Forecasts are generated as a graph and a table where you can extract specific numbers for specific months from the “Tables” tab.</p>
+<h3 id="um-3-4">3.4 Adding special events</h3>
+<p>For each event, enter its <strong>date</strong> and its <strong>impact level</strong>:</p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Impact level</th>
+<th>Use it for</th>
+<th>Effect (adjustable)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>High Increase</td>
+<td>A major event expected to raise demand strongly (a large concert, a national holiday)</td>
+<td>+8%</td>
+</tr>
+<tr class="even">
+<td>Moderate Increase</td>
+<td>A smaller event expected to raise demand a little (a regional conference, a school holiday)</td>
+<td>+4%</td>
+</tr>
+<tr class="odd">
+<td>Low or Neutral</td>
+<td>An event you want recorded but expect little to no effect from</td>
+<td>0%</td>
+</tr>
+<tr class="even">
+<td>Likely Decrease</td>
+<td>Something expected to lower demand (local conflict, bad weather)</td>
+<td>−4%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><p>Only the <strong>month</strong> of the date matters. Two events in the same month add together, up to a maximum of ±50%.</p></li>
+<li><p>You can change the assumed percentage for each level, between −50% and +100%.</p></li>
+<li><p><strong>Enter past events too.</strong> Events with dates inside your history are not applied to the forecast; the tool uses them to learn how big each level's effect really was for your hotel. Once a level has 3 or more past months, the learned value replaces your assumption (Section 6.8).</p></li>
+</ul>
+<p><a class="um-shot-link" href="user-manual-assets/images/image6.png" rel="noopener" target="_blank"><img alt="Events page" class="um-shot" loading="lazy" src="user-manual-assets/images/image6.png"/></a></p>
+
+<h3 id="um-3-5">3.5 Reading the results</h3>
+<ul>
+<li><p><strong>History and forecast.</strong> Your past monthly totals, then a forecast for each future month with a low and high value. The real value should fall inside this range about 8 times out of 10.</p></li>
+<li><p><strong>Before and after events.</strong> For each forecast month you see the baseline forecast (before events) and the total event effect applied, in percent.</p></li>
+<li><p><strong>Event effects used.</strong> For each impact level, the percentage used and whether it came from "your assumption" or was "learned from N past months".</p></li>
+<li><p><strong>Accuracy.</strong> For the total and each room type with 30 or more months: the model's error on the last 6 months, next to the error of a "same as last year" guess. Lower is better, and the model should beat the guess.</p></li>
+<li><p><strong>Data summary.</strong> The months covered, rows used out of rows in the file, and any incomplete last month that was dropped.</p></li>
+<li><p><strong>Skipped breakdowns and warnings.</strong> Room or board types that could not be forecast, with the reason, and board types marked as rough.</p></li>
+</ul>
+<p>Forecasts are estimates. Use them as a starting point for planning staff, food orders and room availability, not as a guarantee. Note that the room type and board type forecasts are made separately, so they will not always add up exactly to the total.</p>
+<h3 id="um-3-6">3.6 Keeping forecasts accurate</h3>
+<p>At the end of each month, add that month's records to your file and upload it again. The tool refits the model from scratch each time, so it always learns from your latest data. Compare last month's forecast with what really happened; if one breakdown is regularly far off, look for a cause in the data before relying on it.</p>
+</div>
+<div class="um-pager"></div>
+</section>
+<section class="um-panel um-card" role="tabpanel" id="um-s4" aria-labelledby="um-s4-tab" data-section="4" data-title="4. Troubleshooting" hidden>
+<h2 class="um-panel-title">4. Troubleshooting</h2>
+<nav class="um-onpage" aria-label="In this section"><a href="#um-4-1" data-um-jump="um-4-1">4.1 Uploading the file</a><a href="#um-4-2" data-um-jump="um-4-2">4.2 Choosing columns and checking the data</a><a href="#um-4-3" data-um-jump="um-4-3">4.3 Room type and board type breakdowns</a><a href="#um-4-4" data-um-jump="um-4-4">4.4 Results that look wrong</a></nav>
+<div class="um-body">
+<p>Each problem below has its cause and the steps to fix it. Messages in quotation marks are the exact words the tool shows. Most problems come from the data file, so if you are unsure, start with the checklist in Section 2.3.</p>
+<h3 id="um-4-1">4.1 Uploading the file</h3>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Message or problem</th>
+<th>Why it happens</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"No file was received."</td>
+<td>The upload did not finish, or no file was chosen</td>
+<td>Choose the file again and wait for it to finish uploading.</td>
+</tr>
+<tr class="even">
+<td>"The file is larger than 10 MB."</td>
+<td>The upload limit is 10 MB</td>
+<td>Delete columns you do not need, or shorten the date range, and save again.</td>
+</tr>
+<tr class="odd">
+<td>"The file could not be read as a CSV."</td>
+<td>The file is not a CSV, or is saved in an unusual format</td>
+<td>In Excel, use Save As and choose "CSV UTF-8 (Comma delimited)".</td>
+</tr>
+<tr class="even">
+<td>The website does not respond or shows a connection error</td>
+<td>No internet connection, or the server is temporarily unavailable</td>
+<td>Check your connection, refresh the page and try again after a minute.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="um-4-2">4.2 Choosing columns and checking the data</h3>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Message or problem</th>
+<th>Why it happens</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Choose the date column."</td>
+<td>No date column was selected</td>
+<td>Select the column that holds arrival dates.</td>
+</tr>
+<tr class="even">
+<td>"The column “X” was not found in the file."</td>
+<td>A selected column does not exist in this file</td>
+<td>Re-select your columns, especially after uploading a different file.</td>
+</tr>
+<tr class="odd">
+<td>"Most values in the column “X” are not dates..."</td>
+<td>The wrong column was chosen, or dates are in an unusual format</td>
+<td>Choose the date column. Write dates as YYYY-MM-DD (e.g. 2025-03-14).</td>
+</tr>
+<tr class="even">
+<td>"No usable rows were found."</td>
+<td>No row has both a valid date and a valid number</td>
+<td>Check the date column and the value column you picked. A text column picked as "value" causes this.</td>
+</tr>
+<tr class="odd">
+<td>Far fewer rows used than are in the file</td>
+<td>Rows with an unreadable date or value are dropped</td>
+<td>Look for blank cells, text in number columns, or mixed date formats, and fix them.</td>
+</tr>
+<tr class="even">
+<td>"These months have no rows: ..."</td>
+<td>There is a gap in your monthly history</td>
+<td>Add the missing months' records or trim the file so the months run continuously.</td>
+</tr>
+<tr class="odd">
+<td>"At least 24 months of history are needed..."</td>
+<td>The model needs two full years to learn the seasonal pattern</td>
+<td>Add more history. The message tells you how many months you have.</td>
+</tr>
+<tr class="even">
+<td>"There is not enough data after removing the incomplete last month."</td>
+<td>Only one, partial month was left</td>
+<td>Upload a longer history.</td>
+</tr>
+<tr class="odd">
+<td>The last month of my data is missing from the history</td>
+<td>It was incomplete and was dropped (Section 2.2, step 6)</td>
+<td>Nothing to fix. It will be used once the month is complete.</td>
+</tr>
+<tr class="even">
+<td>"The event settings could not be read."</td>
+<td>The event details were sent in a broken format</td>
+<td>Remove and re-enter the events, then try again.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h3 id="um-4-3">4.3 Room type and board type breakdowns</h3>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Message or problem</th>
+<th>Why it happens</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A room or board type is not in the results</td>
+<td>Only the 8 most common room types and 6 most common board types are forecast</td>
+<td>Merge rare types into a broader one in your file or forecast a filtered file.</td>
+</tr>
+<tr class="even">
+<td>A room type is listed as skipped with "These months have no rows"</td>
+<td>That room type has a month with no bookings at all</td>
+<td>Room types need continuous months. Merge it with a similar type or accept that it cannot be forecast.</td>
+</tr>
+<tr class="odd">
+<td>"Too few room nights to forecast..."</td>
+<td>A board type averages fewer than 5 a month</td>
+<td>There is too little data for that board type. Nothing to fix.</td>
+</tr>
+<tr class="even">
+<td>"...Treat this forecast as rough..."</td>
+<td>The board type has low volume, many empty months or large swings</td>
+<td>Use it only as a rough guide; it can fall to zero.</td>
+</tr>
+<tr class="odd">
+<td>"The model could not be fitted on this board type."</td>
+<td>The model could not find a stable fit for this series, usually because it is very uneven</td>
+<td>Treat demand for that board type by hand or merge it with a similar one.</td>
+</tr>
+<tr class="even">
+<td>"Skipped to keep the server from timing out."</td>
+<td>Many breakdowns took too long to calculate</td>
+<td>Try again or forecast without one of the breakdown columns.</td>
+</tr>
+<tr class="odd">
+<td>"The server could not finish the forecast."</td>
+<td>An unexpected error, often from an odd column choice</td>
+<td>Check the file and your column choices, then try again. If it repeats, report it (Section 9).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="um-4-4">4.4 Results that look wrong</h3>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Why it happens</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The model's error is higher than the "same as last year" error</td>
+<td>The pattern has changed recently, or one-off months in your history are confusing the model</td>
+<td>Check the history for unusual months (closures, one-off events). Until the model wins, use the baseline as a cross-check.</td>
+</tr>
+<tr class="even">
+<td>No accuracy figures are shown</td>
+<td>The series has fewer than 30 months, or it is a board type (board types are not tested)</td>
+<td>Add more history if you need the accuracy test.</td>
+</tr>
+<tr class="odd">
+<td>The forecast range is very wide</td>
+<td>Your history swings a lot from month to month, or you are looking far ahead</td>
+<td>Rely more on the nearer months. Wide ranges are an honest sign of uncertainty.</td>
+</tr>
+<tr class="even">
+<td>The forecast levels off in later months</td>
+<td>This is the damped trend at work (Section 6.4)</td>
+<td>Nothing to fix. It stops the tool from assuming growth goes on forever.</td>
+</tr>
+<tr class="odd">
+<td>A forecast is exactly 0</td>
+<td>The model's forecast fell below zero and was set to 0</td>
+<td>Treat it as very low demand, and check whether that type is being phased out.</td>
+</tr>
+<tr class="even">
+<td>An event did not change the forecast</td>
+<td>Its date is outside the forecast months, it is marked "flat" (0%), or it is a past event used only for learning</td>
+<td>Check the event's date falls inside the months you are forecasting, and its impact level.</td>
+</tr>
+<tr class="odd">
+<td>A learned event effect looks wrong</td>
+<td>It was learned from at least 3 past months of the hotel total, which may include unusual months</td>
+<td>Check those months. Removing or re-labelling past events changes what is learned; your own assumption is used again when fewer than 3 past months remain.</td>
+</tr>
+<tr class="even">
+<td>Room type forecasts do not add up to the total</td>
+<td>Each breakdown is forecast separately</td>
+<td>This is expected. Use the total for whole-hotel planning and the breakdowns for the mix.</td>
+</tr>
+</tbody>
+</table></div>
+
+</div>
+<div class="um-pager"></div>
+</section>
+<section class="um-panel um-card" role="tabpanel" id="um-s5" aria-labelledby="um-s5-tab" data-section="5" data-title="5. Frequently asked questions" hidden>
+<h2 class="um-panel-title">5. Frequently asked questions</h2>
+
+<div class="um-body">
+<p><strong>How accurate are the forecasts?</strong> When you have at least 30 months of data, the tool tells you. It hides your last 6 months, forecasts them, and reports the error next to a "same as last year" guess (Section 6.7). No forecast is guaranteed to be exact.</p>
+<p><strong>How much data do I need?</strong> At least 24 continuous months for a forecast, and 30 for the accuracy test.</p>
+<p><strong>Can I forecast more than 12 months ahead?</strong> No. The limit is 12 months, because uncertainty grows quickly the further ahead you look.</p>
+<p><strong>Should I count bookings or room nights?</strong> Either. Leave the value column empty to count bookings, or choose a room-nights column to forecast room nights. Use the same choice each month so results are comparable.</p>
+<p><strong>Why can I not get a forecast for "Double room, Bed &amp; Breakfast" together?</strong> The tool forecasts room types and board types separately. Combining them would split the data into many small groups, each with too little history to learn a seasonal pattern.</p>
+<p><strong>What does the 80% range mean?</strong> The actual value should fall inside it about 8 times out of 10. It widens for months further ahead because uncertainty builds up (Section 6.6).</p>
+<p><strong>Do I have to remove cancelled bookings?</strong> The tool counts every row it is given. If you want to forecast stays that actually happened, remove cancelled bookings before uploading (Section 2.3).</p>
+<p><strong>Does the tool use room prices or competitors' prices?</strong> No. It forecasts from your history and the events you enter. A revenue column can be forecast too, but prices are not used to explain demand.</p>
+<p><strong>Does the tool update itself with new data from the internet?</strong> No. It learns only from the file you upload, and refits from scratch each time.</p>
+<p><strong>What happens to my data?</strong> The file is read in memory to make the forecast and is not saved on the server.</p>
+<p><strong>Why do my event effects say "learned from N past months"?</strong> Your history has at least 3 past months with events of that impact level, so the tool measured their effect instead of using the assumption (Section 6.8).</p>
+<p><strong>Where is the AI in this tool?</strong> The model learns the level, trend and seasonal pattern from your data by itself, choosing its own settings to minimize its past errors, and it learns event effects from your history (Sections 6.5 and 6.8). It is a small, explainable learning model rather than a large neural network.</p>
+<p><strong>Why this model and not a more complex one?</strong> It is designed for small hotels: it needs only a few years of monthly data, runs quickly on a small server, and every number it produces can be explained. The built-in comparison with a "same as last year" guess shows whether it is adding value.</p>
+</div>
+<div class="um-pager"></div>
+</section>
+<section class="um-panel um-card" role="tabpanel" id="um-s6" aria-labelledby="um-s6-tab" data-section="6" data-title="6. How the forecasts work: the mathematics" hidden>
+<h2 class="um-panel-title">6. How the forecasts work: the mathematics</h2>
+<nav class="um-onpage" aria-label="In this section"><a href="#um-6-1" data-um-jump="um-6-1">6.1 The idea in plain words</a><a href="#um-6-2" data-um-jump="um-6-2">6.2 Multiplying or adding the season</a><a href="#um-6-3" data-um-jump="um-6-3">6.3 Updating the estimates each month</a><a href="#um-6-4" data-um-jump="um-6-4">6.4 Making the forecast, and why the trend is damped</a><a href="#um-6-5" data-um-jump="um-6-5">6.5 How the model chooses α, β, γ and φ</a><a href="#um-6-6" data-um-jump="um-6-6">6.6 The forecast range</a><a href="#um-6-7" data-um-jump="um-6-7">6.7 How accuracy is tested</a><a href="#um-6-8" data-um-jump="um-6-8">6.8 How special events change the forecast</a></nav>
+<div class="um-body">
+<p>The tool forecasts each monthly series with <strong>Holt-Winters exponential smoothing</strong>: a damped additive trend, a 12-month seasonal pattern, and the model's settings fitted automatically by the Python library statsmodels. The same method is run separately on the hotel total, on each room type and on each board type (and on revenue, if a revenue column is chosen). You do not need this section to use the tool; it is here for anyone who wants to check where the numbers come from. It explains the idea first, then the equations, with a worked example at each step. All example numbers are made up to show the method; they are not results from our data.</p>
+<h3 id="um-6-1">6.1 The idea in plain words</h3>
+<p>Any month's demand can be thought of as three parts:</p>
+<ul>
+<li><p><strong>Level:</strong> how busy the hotel is in a "normal" month right now, for example about 100 bookings.</p></li>
+<li><p><strong>Trend:</strong> how much that normal level is changing each month, for example growing by about 5.</p></li>
+<li><p><strong>Season:</strong> how much busier or quieter a particular month of the year usually is, for example August being 20% above normal.</p></li>
+</ul>
+<p>The model keeps a running estimate of all three. Every time a new month of actual data arrives, it compares what it expected with what really happened and nudges each estimate part of the way towards the new evidence. "Exponential smoothing" means recent months count more than old months, with the weight of older months shrinking step by step.</p>
+<h3 id="um-6-2">6.2 Multiplying or adding the season</h3>
+<p>The code chooses how the seasonal part works by checking the data first:</p>
+<ul>
+<li><p><strong>Every month above 0 → multiplicative season.</strong> The season is a factor. A factor of 1.2 means "20% busier than normal", so the August boost grows as the hotel grows.</p></li>
+<li><p><strong>Any month equal to 0 → additive season.</strong> The season is a fixed number of bookings, such as "+20". A multiplicative model cannot be used here, because it divides by the data and a zero-month breaks that.</p></li>
+</ul>
+<p>The season repeats every 12 months. Because the model needs to see each month of the year at least twice to learn this pattern, the tool refuses to forecast with fewer than <strong>24 months</strong> of history.</p>
+<p>The rest of this section uses the multiplicative version. The additive version is identical except that "divide by s" becomes "subtract s" and "multiply by s" becomes "add s".</p>
+<h3 id="um-6-3">6.3 Updating the estimates each month</h3>
+<p>We use these symbols:</p>
+<ul>
+<li><p>yₜ is the actual demand in month t.</p></li>
+<li><p>ℓₜ is the level, bₜ the trend and sₜ the seasonal factor after month t.</p></li>
+<li><p>sₜ₋₁₂ is the factor for the same month one year earlier.</p></li>
+<li><p>α, β and γ (alpha, beta, gamma) are numbers between 0 and 1 that control how strongly each estimate reacts to new data.</p></li>
+<li><p>φ (phi) is the damping factor, between 0 and 1, which shrinks the trend over time (explained in 6.4).</p></li>
+</ul>
+<p><strong>Step 1: what the model expected.</strong> Before seeing month t, the model's expected normal level is last month's level plus the damped trend: ℓₜ₋₁ + φbₜ₋₁.</p>
+<p><strong>Step 2: update the level.</strong> First remove the season from the actual value by dividing by its seasonal factor. That gives what the month would have been without its seasonal boost. The new level is a weighted average of this new evidence and the old expectation:</p>
+<div aria-label="\ell_t = \alpha \, \frac{y_t}{s_{t-12}} + (1 - \alpha)\left(\ell_{t-1} + \phi\, b_{t-1}\right)" class="um-math" data-tex="\ell_t = \alpha \, \frac{y_t}{s_{t-12}} + (1 - \alpha)\left(\ell_{t-1} + \phi\, b_{t-1}\right)" role="math"><code>\ell_t = \alpha \, \frac{y_t}{s_{t-12}} + (1 - \alpha)\left(\ell_{t-1} + \phi\, b_{t-1}\right)</code></div>
+<p>The two weights, α and (1 − α), always add up to 1. A large α trusts the new month more; a small α trusts the past more.</p>
+<p><strong>Step 3: update the trend.</strong> The latest change in level is ℓₜ − ℓₜ₋₁. The new trend is a weighted average of that change and the old damped trend:</p>
+<div aria-label="b_t = \beta\left(\ell_t - \ell_{t-1}\right) + (1 - \beta)\,\phi\, b_{t-1}" class="um-math" data-tex="b_t = \beta\left(\ell_t - \ell_{t-1}\right) + (1 - \beta)\,\phi\, b_{t-1}" role="math"><code>b_t = \beta\left(\ell_t - \ell_{t-1}\right) + (1 - \beta)\,\phi\, b_{t-1}</code></div>
+<p><strong>Step 4: update the seasonal factor.</strong> Dividing the actual value by the expected level shows how far above or below normal this month really was. The new factor is a weighted average of that and last year's factor:</p>
+<div aria-label="s_t = \gamma \, \frac{y_t}{\ell_{t-1} + \phi\, b_{t-1}} + (1 - \gamma)\, s_{t-12}" class="um-math" data-tex="s_t = \gamma \, \frac{y_t}{\ell_{t-1} + \phi\, b_{t-1}} + (1 - \gamma)\, s_{t-12}" role="math"><code>s_t = \gamma \, \frac{y_t}{\ell_{t-1} + \phi\, b_{t-1}} + (1 - \gamma)\, s_{t-12}</code></div>
+<p><strong>Worked example.</strong> Suppose after July the model holds ℓ = 96 and b = 5, last August's factor was 1.2, and the settings are α = 0.5, β = 0.2, γ = 0.5 and φ = 0.8. August's actual demand turns out to be 132.</p>
+<ol type="1">
+<li><p>Expected level: 96 + 0.8 × 5 = 96 + 4 = 100. So the model expected 100 × 1.2 = 120 bookings.</p></li>
+<li><p>Remove the season from the actual: 132 ÷ 1.2 = 110. New level: 0.5 × 110 + 0.5 × 100 = 55 + 50 = <strong>105</strong>.</p></li>
+<li><p>Change in level: 105 − 96 = 9. New trend: 0.2 × 9 + 0.8 × 4 = 1.8 + 3.2 = <strong>5</strong>.</p></li>
+<li><p>How busy August really was: 132 ÷ 100 = 1.32. New August factor: 0.5 × 1.32 + 0.5 × 1.2 = 0.66 + 0.6 = <strong>1.26</strong>.</p></li>
+</ol>
+<p>August beat expectations (132 against 120), so the level went up and the August factor went up. The model repeats these four steps for every month in the history.</p>
+<h3 id="um-6-4">6.4 Making the forecast, and why the trend is damped</h3>
+<p>After the last month of data, the forecast h months ahead is:</p>
+<div aria-label="\hat{y}_{t+h} = \left(\ell_t + (\phi + \phi^2 + \dots + \phi^h)\, b_t\right) \times s_{\text{same month last year}}" class="um-math" data-tex="\hat{y}_{t+h} = \left(\ell_t + (\phi + \phi^2 + \dots + \phi^h)\, b_t\right) \times s_{\text{same month last year}}" role="math"><code>\hat{y}_{t+h} = \left(\ell_t + (\phi + \phi^2 + \dots + \phi^h)\, b_t\right) \times s_{\text{same month last year}}</code></div>
+<p>Without damping, the trend would be added in full every month (5, then 10, then 15...) and a growing hotel would be forecast to grow forever. Damping multiplies each extra month's trend by φ again, so the additions shrink.</p>
+<p>Continuing the example (ℓ = 105, b = 5, φ = 0.8):</p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Months ahead h</th>
+<th>Trend added this month</th>
+<th>Total trend added</th>
+<th>Level + trend</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.8 × 5 = 4</td>
+<td>4</td>
+<td>109</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>0.64 × 5 = 3.2</td>
+<td>7.2</td>
+<td>112.2</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0.512 × 5 = 2.56</td>
+<td>9.76</td>
+<td>114.76</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last column is then multiplied by that month's seasonal factor. If September's factor is 0.9, the September forecast is 109 × 0.9 = 98.1.</p>
+<p><strong>How far can the damped trend go?</strong> Call the endless sum S = φ + φ² + φ³ + ... Multiply both sides by φ: φS = φ² + φ³ + ... Subtracting the second line from the first cancels every term except the first φ:</p>
+<div aria-label="S - \phi S = \phi \quad\Rightarrow\quad S(1 - \phi) = \phi \quad\Rightarrow\quad S = \frac{\phi}{1 - \phi}" class="um-math" data-tex="S - \phi S = \phi \quad\Rightarrow\quad S(1 - \phi) = \phi \quad\Rightarrow\quad S = \frac{\phi}{1 - \phi}" role="math"><code>S - \phi S = \phi \quad\Rightarrow\quad S(1 - \phi) = \phi \quad\Rightarrow\quad S = \frac{\phi}{1 - \phi}</code></div>
+<p>With φ = 0.8, S = 0.8 ÷ 0.2 = 4. So the trend can never add more than 4 × 5 = 20 bookings, and level + trend levels off at 105 + 20 = 125. This makes long forecasts more cautious.</p>
+<p>If a forecast comes out below zero, the code sets it to 0, because negative bookings are impossible.</p>
+<h3 id="um-6-5">6.5 How the model chooses α, β, γ and φ</h3>
+<p>We do not set these by hand. The statsmodels library tries different values, together with starting values for the level, trend and 12 seasonal factors, and keeps the combination whose one-month-ahead forecasts over the history had the smallest total squared error. For example, if the expected-versus-actual misses over the history were 3, −2 and 1, the score would be 3² + (−2)² + 1² = 9 + 4 + 1 = 14, and the library searches for the settings that make this score as small as possible. Squaring stops positive and negative misses cancelling out and punishes big misses more. For series with an empty month (the additive version), the code also runs a wider "brute-force" search for good starting values.</p>
+<h3 id="um-6-6">6.6 The forecast range</h3>
+<p>Alongside each forecast, the tool shows an approximate <strong>80% range</strong>: the band in which the actual value should fall about 8 times out of 10.</p>
+<ol type="1">
+<li><p>The code takes the model's misses over the history (actual minus fitted value) and finds their standard deviation, σ. This measures how much the model typically misses by.</p></li>
+<li><p>The half-width of the range for a forecast k months ahead is:</p></li>
+</ol>
+<div aria-label="\text{half-width} = 1.2816 \times \sigma \times \sqrt{k}" class="um-math" data-tex="\text{half-width} = 1.2816 \times \sigma \times \sqrt{k}" role="math"><code>\text{half-width} = 1.2816 \times \sigma \times \sqrt{k}</code></div>
+<ul>
+<li><p><strong>Why 1.2816?</strong> If misses follow a normal (bell-shaped) distribution, 80% of them lie within 1.2816 standard deviations of the centre, leaving 10% above and 10% below.</p></li>
+<li><p><strong>Why √k?</strong> Uncertainty builds up the further ahead you look. If each month adds an independent error with variance σ², then after k months the variances add to kσ². The standard deviation is the square root of the variance: √(kσ²) = σ√k.</p></li>
+</ul>
+<p><strong>Example:</strong> σ = 10 bookings.</p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Months ahead k</th>
+<th>√k</th>
+<th>Half-width</th>
+<th>Range around a forecast of 100</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>1</td>
+<td>12.8</td>
+<td>87.2 to 112.8</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>2</td>
+<td>25.6</td>
+<td>74.4 to 125.6</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>3</td>
+<td>38.4</td>
+<td>61.6 to 138.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>The bottom of the range is never shown below 0. This range is an approximation that assumes the misses are independent and bell-shaped, so treat it as a guide rather than a guarantee.</p>
+<h3 id="um-6-7">6.7 How accuracy is tested</h3>
+<p>When a series has at least <strong>30 months</strong> of history, the tool runs a test automatically:</p>
+<ol type="1">
+<li><p>It hides the <strong>last 6 months</strong>.</p></li>
+<li><p>It fits a fresh model on the remaining months and forecasts those 6 months.</p></li>
+<li><p>It compares the forecasts with what actually happened.</p></li>
+</ol>
+<p>The error is reported as a <strong>weighted absolute percentage error (WAPE)</strong>: the total size of the misses divided by the total actual demand.</p>
+<div aria-label="\text{Error \%} = 100 \times \frac{\sum \left| F - A \right|}{\sum \left| A \right|}" class="um-math" data-tex="\text{Error \%} = 100 \times \frac{\sum \left| F - A \right|}{\sum \left| A \right|}" role="math"><code>\text{Error \%} = 100 \times \frac{\sum \left| F - A \right|}{\sum \left| A \right|}</code></div>
+<p>To show whether the model is worth using, the same calculation is done for a simple <strong>baseline</strong>: "this month will be the same as the same month last year". If the model's error is lower than the baseline's, the model is adding value.</p>
+<p><strong>Worked example:</strong></p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Month</th>
+<th>Actual A</th>
+<th>Model F</th>
+<th>|F − A|</th>
+<th>Last year (baseline)</th>
+<th>|baseline − A|</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>100</td>
+<td>90</td>
+<td>10</td>
+<td>110</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>120</td>
+<td>125</td>
+<td>5</td>
+<td>100</td>
+<td>20</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>80</td>
+<td>80</td>
+<td>0</td>
+<td>70</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>90</td>
+<td>95</td>
+<td>5</td>
+<td>100</td>
+<td>10</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>110</td>
+<td>105</td>
+<td>5</td>
+<td>120</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>100</td>
+<td>105</td>
+<td>5</td>
+<td>88</td>
+<td>12</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td><strong>600</strong></td>
+<td></td>
+<td><strong>30</strong></td>
+<td></td>
+<td><strong>72</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><p>Model error = 100 × 30 ÷ 600 = <strong>5.0%</strong>.</p></li>
+<li><p>Baseline error = 100 × 72 ÷ 600 = <strong>12.0%</strong>.</p></li>
+</ul>
+<p>The model's misses are less than half the baseline's, so here it clearly beats "same as last year".</p>
+<p>Why WAPE and not the average of each month's percentage error (MAPE)? WAPE gives busy months more weight than quiet ones, and it never divides by a single month's actual value, so a month with 0 bookings cannot break the calculation.</p>
+<p>This test runs for the hotel total and for each room type. It does not run for board types.</p>
+<h3 id="um-6-8">6.8 How special events change the forecast</h3>
+<p>Each event is entered with a date and one of four impact levels. The levels are the same as on the Events page (the code calls them up2, up1, flat and down). Only the month of the date is used. Unless you change them, the assumed effects are:</p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Impact level</th>
+<th>Assumed effect per event</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>High increase (up2)</td>
+<td>+8%</td>
+</tr>
+<tr class="even">
+<td>Moderate increase (up1)</td>
+<td>+4%</td>
+</tr>
+<tr class="odd">
+<td>Low or neutral (flat)</td>
+<td>0%</td>
+</tr>
+<tr class="even">
+<td>Likely decrease (down)</td>
+<td>−4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can replace these assumptions with your own values between −50% and +100%.</p>
+<p><strong>Applying events.</strong> For each forecast month, the effects of all events in that month are added together. The total is capped between −50% and +50%, so stacking many events cannot move one month by more than half. The forecast is then multiplied by:</p>
+<div aria-label="1 + \frac{\text{total effect \%}}{100}" class="um-math" data-tex="1 + \frac{\text{total effect \%}}{100}" role="math"><code>1 + \frac{\text{total effect \%}}{100}</code></div>
+<p>The top and bottom of the 80% range are multiplied by the same amount. <strong>Example:</strong> a baseline forecast of 200 (range 180 to 220) with one high-increase and one moderate-increase event: 8% + 4% = 12%, so the forecast becomes 200 × 1.12 = 224, and the range becomes 201.6 to 246.4.</p>
+<p><strong>Learning effects from your history.</strong> If your past data contains at least <strong>3 months</strong> with events of the same impact level, the tool replaces the assumption with a value learned from the data:</p>
+<ol type="1">
+<li><p>For each of those months, it compares the actual demand with the model's fitted value for that month: actual ÷ fitted − 1.</p></li>
+<li><p>It takes the <strong>median</strong> (the middle value) of these, capped between −50% and +50%.</p></li>
+</ol>
+<p><strong>Example:</strong> three past high-increase months had actual vs fitted of 110 vs 100, 230 vs 200 and 126 vs 120. The gaps are +10%, +15% and +5%. In order: 5%, 10%, 15%, so the median is <strong>10%</strong>, which replaces the assumed 8%. The median is used instead of the average so that one unusual month cannot drag the result. Effects are learned from the hotel total and then applied to every breakdown. The "Low or neutral" level is never learned; it stays at your assumed value.</p>
+<p>On the Events page you can also give each event a name, a type and a description. These are for your own records: the forecast uses only each event's date and impact level.</p>
+</div>
+<div class="um-pager"></div>
+</section>
+<section class="um-panel um-card" role="tabpanel" id="um-s7" aria-labelledby="um-s7-tab" data-section="7" data-title="7. Limitations and future development" hidden>
+<h2 class="um-panel-title">7. Limitations and future development</h2>
+
+<div class="um-body">
+<p>Knowing where the tool is weak helps you decide how much to rely on a forecast. The current limits, and the improvements we recommend for later versions, are:</p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Current limitation</th>
+<th>Effect on you</th>
+<th>Recommended improvement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Needs 24 continuous months, with no gaps for the total and room types</td>
+<td>New hotels and patchy records cannot be forecast</td>
+<td>Allow gaps to be filled automatically, and start with a simpler model when history is short</td>
+</tr>
+<tr class="even">
+<td>Room types and board types are forecast separately, not in combination</td>
+<td>No direct forecast for "Double BB", and breakdowns may not add up to the total</td>
+<td>Forecast combinations where there is enough data, and adjust breakdowns so they add up to the total</td>
+</tr>
+<tr class="odd">
+<td>Only the 8 most common room types and 6 most common board types</td>
+<td>Rare types are left out</td>
+<td>Let the user choose which types to forecast</td>
+</tr>
+<tr class="even">
+<td>No automatic removal of cancellations or duplicates, and no merging of differently written labels</td>
+<td>The user must clean these by hand (Section 2.3)</td>
+<td>Add optional automatic cleaning rules</td>
+</tr>
+<tr class="odd">
+<td>Accuracy is tested once, on the last 6 months; board types are not tested</td>
+<td>One unusual half-year can make accuracy look better or worse than it is</td>
+<td>Test on several past periods (rolling back-testing) and include board types</td>
+</tr>
+<tr class="even">
+<td>The 80% range is an approximation</td>
+<td>The real chance of falling inside may differ from 80%</td>
+<td>Use the model's own statistical ranges, or ranges taken from past errors</td>
+</tr>
+<tr class="odd">
+<td>Event effects are a simple percentage per month, learned only from the hotel total</td>
+<td>Events that affect one room type more than others are not captured</td>
+<td>Learn effects per breakdown, and allow event length and size as inputs</td>
+</tr>
+<tr class="even">
+<td>No prices, lead time, length of stay or market segment</td>
+<td>The tool cannot advise on pricing</td>
+<td>Add these as inputs in a later version</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="um-pager"></div>
+</section>
+<section class="um-panel um-card" role="tabpanel" id="um-s8" aria-labelledby="um-s8-tab" data-section="8" data-title="8. Glossary" hidden>
+<h2 class="um-panel-title">8. Glossary</h2>
+
+<div class="um-body">
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>80% range</td>
+<td>The band the actual value should fall in about 8 times out of 10</td>
+</tr>
+<tr class="even">
+<td>Backtest</td>
+<td>Hiding the most recent months, forecasting them, and comparing with what really happened</td>
+</tr>
+<tr class="odd">
+<td>Baseline (accuracy)</td>
+<td>A simple guess that each month will be the same as the same month last year</td>
+</tr>
+<tr class="even">
+<td>Baseline (events)</td>
+<td>The forecast before any event adjustment</td>
+</tr>
+<tr class="odd">
+<td>Board basis</td>
+<td>The meal plan sold with a room, such as room only, bed and breakfast, half board or full board</td>
+</tr>
+<tr class="even">
+<td>CSV</td>
+<td>A spreadsheet saved as plain text with values separated by commas; most systems and Excel can export it</td>
+</tr>
+<tr class="odd">
+<td>Damped trend</td>
+<td>A trend that is made smaller each month into the future, so growth levels off</td>
+</tr>
+<tr class="even">
+<td>Exponential smoothing</td>
+<td>A way of updating estimates where recent months count more than older months</td>
+</tr>
+<tr class="odd">
+<td>Forecast horizon</td>
+<td>How many months ahead the tool forecasts (1 to 12)</td>
+</tr>
+<tr class="even">
+<td>Level</td>
+<td>The model's estimate of a normal month's demand right now</td>
+</tr>
+<tr class="odd">
+<td>Room night</td>
+<td>One room occupied for one night</td>
+</tr>
+<tr class="even">
+<td>Seasonality</td>
+<td>A pattern that repeats every year, such as busy summers</td>
+</tr>
+<tr class="odd">
+<td>Trend</td>
+<td>The general direction demand is moving, up or down, month to month</td>
+</tr>
+<tr class="even">
+<td>WAPE</td>
+<td>Weighted absolute percentage error: total size of the misses divided by total actual demand</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="um-pager"></div>
+</section>
+<section class="um-panel um-card" role="tabpanel" id="um-s9" aria-labelledby="um-s9-tab" data-section="9" data-title="9. Manual updates and feedback" hidden>
+<h2 class="um-panel-title">9. Manual updates and feedback</h2>
+
+<div class="um-body">
+<p>This manual is updated whenever the tool changes, so that the instructions always match what you see.</p>
+<div class="um-table-wrap"><table class="um-table">
+
+<thead>
+<tr class="header">
+<th>Version</th>
+<th>Date</th>
+<th>Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1.0</td>
+<td>December 2026</td>
+<td>First release, matching the Holt-Winters forecasting backend</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Reporting a problem or suggestion.</strong> If something in the tool or this manual is unclear or wrong, contact the project team: Yahia Barakat, Hamza Alshami, Hussein Loqman, Hammam Alkhresha or Ahmad Simrein, or email <a href="mailto:yahialabarakat@gmail.com">yahialabarakat@gmail.com</a>. Please include the message you saw, the columns you chose and, if possible, a sample of your file with any private details removed.</p>
+<p><strong>How we measure whether this manual works.</strong> We will track: the share of test users who get a forecast without asking for help; the number of questions received about each section; and, on the website version, ratings of each page and searches that return no result. Sections that cause the most questions will be rewritten first.</p>
+</div>
+<div class="um-pager"></div>
+</section>
+  </main>
+
+  <footer class="um-footer">Staywise. Forecasts are statistical estimates, not guarantees.<br>Contact: <a href="mailto:yahialabarakat@gmail.com">yahialabarakat@gmail.com</a></footer>
+
+  <script src="user-manual-assets/katex/katex.min.js"></script>
+  <script src="user-manual-assets/user-manual.js"></script>
+</body>
+</html>
